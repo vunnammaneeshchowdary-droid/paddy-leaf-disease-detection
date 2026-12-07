@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Paddy Leaf Disease Detection</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .container { max-width: 500px; margin: auto; }
+    .preview { max-width: 100%; margin-top: 10px; }
+    button { margin-top: 10px; padding: 8px 16px; }
+    .result { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Paddy Leaf Disease Detection</h2>
+
+    <input type="file" id="imageInput" accept="image/*" />
+    <br />
+    <img id="preview" class="preview" src="" alt="" />
+
+    <br />
+    <button onclick="detectDisease()">Detect Disease</button>
+
+    <div class="result">
+      <p><strong>Crop:</strong> <span id="crop"></span></p>
+      <p><strong>Status:</strong> <span id="status"></span></p>
+      <p><strong>Disease:</strong> <span id="disease"></span></p>
+      <p><strong>Confidence:</strong> <span id="confidence"></span></p>
+      <p><strong>Remedy:</strong> <span id="remedy"></span></p>
+    </div>
+  </div>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { preview.src = e.target.result; };
+      reader.readAsDataURL(file);
+    });
+
+    async function detectDisease() {
+      const file = imageInput.files[0];
+      if (!file) {
+        alert("Please select an image first.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.error || "Error from server");
+          return;
+        }
+
+        document.getElementById('crop').textContent = data.crop;
+        document.getElementById('status').textContent = data.status;
+        document.getElementById('disease').textContent = data.disease;
+        document.getElementById('confidence').textContent =
+          (data.confidence * 100).toFixed(2) + "%";
+        document.getElementById('remedy').textContent = data.remedy;
+
+      } catch (err) {
+        console.error(err);
+        alert("Failed to connect to server");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,2 +1,11 @@
-# paddy-leaf-disease-detection
-Deep learning web app using MobileNetV2 and Flask to classify paddy leaf diseases (Blast, Brown Spot, Hispa) with treatment recommendations.
+# Paddy Leaf Disease Detection
+
+Classifies paddy leaf images into **Blast, Brown Spot, Hispa, Healthy** using MobileNetV2 and a Flask web app.
+
+## Author
+**Vunnam Maneesh Chowdary**
+
+## Run Locally
+```bash
+pip install -r requirements.txt
+python app.py
